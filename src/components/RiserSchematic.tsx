@@ -2735,23 +2735,6 @@ export const RiserSchematic: React.FC<RiserSchematicProps> = ({
                     : 'Tank Header'}
                 </strong>
               </span>
-              {inspectedRow.isSplitFloor && (
-                <>
-                  <span className="text-[#999999]" aria-hidden="true">·</span>
-                  <span className="font-mono tabular-nums text-[#1d4ed8] font-semibold">
-                    ◐ Split {Math.round(inspectedRow.input.loadingUnits)} LU (
-                    {inspectedRow.riserAllocations
-                      .map(
-                        (a) =>
-                          `${a.riserLabel}: ${Math.round(a.assignedLu)} · ${Math.round(
-                            a.loadFraction * 100
-                          )}%`
-                      )
-                      .join(', ')}
-                    )
-                  </span>
-                </>
-              )}
               {inspectedRow.primaryNominalMm && (
                 <>
                   <span className="text-[#999999]" aria-hidden="true">·</span>
