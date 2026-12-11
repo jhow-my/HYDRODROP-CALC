@@ -404,8 +404,6 @@ export const PressureProfile: React.FC<PressureProfileProps> = ({
             }
           }
 
-          if (segments.length === 0) return null;
-
           const boostIdx = firstServedIdx >= 0 ? firstServedIdx : startIdx;
           const boostCell = boostIdx >= 0 ? rows[boostIdx].dropperCells[d.dropperIndex] : null;
           const boostBar = boostCell
@@ -789,8 +787,10 @@ export const PressureProfile: React.FC<PressureProfileProps> = ({
                 </>
               ) : inspectedRow.input.supplyMode === SupplyMode.ROOF_HEADER ? (
                 <strong className="text-[#121212]">Tank Header</strong>
+              ) : inspectedRow.primaryNominalMm !== null ? (
+                <strong className="text-[#555555]">Pass-Through (0 LU)</strong>
               ) : (
-                <strong className="text-[#121212]">—</strong>
+                <strong className="text-[#555555]">No Supply (0 LU)</strong>
               )}
             </span>
           </div>

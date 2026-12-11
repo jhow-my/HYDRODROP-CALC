@@ -2732,7 +2732,11 @@ export const RiserSchematic: React.FC<RiserSchematicProps> = ({
                 <strong className="text-[#121212]">
                   {inspectedRow.primaryWorkingPressureBar !== null
                     ? `${inspectedRow.primaryWorkingPressureBar.toFixed(2)} bar`
-                    : 'Tank Header'}
+                    : inspectedRow.input.supplyMode === SupplyMode.ROOF_HEADER
+                    ? 'Tank Header'
+                    : inspectedRow.primaryNominalMm !== null
+                    ? 'Pass-Through (0 LU)'
+                    : 'No Supply (0 LU)'}
                 </strong>
               </span>
               {inspectedRow.primaryNominalMm && (
@@ -3384,6 +3388,7 @@ export const RiserSchematic: React.FC<RiserSchematicProps> = ({
                             selectedPrv?.floorId === r.input.id;
 
                           const overPressure =
+                            cell.isServed &&
                             cell.workingPressureBar !== null &&
                             cell.workingPressureBar > parameters.maxStaticPressureBar + 1e-4;
 
@@ -4381,6 +4386,7 @@ export const RiserSchematic: React.FC<RiserSchematicProps> = ({
                           selectedPrv?.floorId === r.input.id;
 
                         const overPressure =
+                          cell.isServed &&
                           cell.workingPressureBar !== null &&
                           cell.workingPressureBar > parameters.maxStaticPressureBar + 1e-4;
 
@@ -6144,7 +6150,10 @@ export const RiserSchematic: React.FC<RiserSchematicProps> = ({
               </span>
             </button>
           )}
-          {!contextMenu.isServed && floors && onChangeFloors && (
+          {!contextMenu.isServed &&
+            floors &&
+            onChangeFloors &&
+            (floors.find((f) => f.id === contextMenu.floorId)?.loadingUnits ?? 0) > 0 && (
             <button
               type="button"
               onClick={() => {

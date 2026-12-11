@@ -910,7 +910,7 @@ const ScheduleRowItem: React.FC<ScheduleRowItemProps> = ({
                   ? `Pump (${row.boostedRiserLabels.join(',')})`
                   : 'Pump'}
               </span>
-            ) : effectiveOverride === PrvOverrideMode.NO_PRV ? (
+            ) : row.servedRiserCount > 0 && effectiveOverride === PrvOverrideMode.NO_PRV ? (
               <span className="text-[#888888]">No PRV</span>
             ) : row.isSplitFloor ? (
               <span className="text-[#1d4ed8] font-medium">
@@ -1155,6 +1155,7 @@ const ScheduleRowItem: React.FC<ScheduleRowItemProps> = ({
           }
 
           const overPressure =
+            cell.isServed &&
             cell.workingPressureBar !== null &&
             cell.workingPressureBar > parameters.maxStaticPressureBar + 1e-4;
           return (

@@ -418,8 +418,21 @@ export function App() {
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: Primary Actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsPresetsOpen(true)}
+            title={
+              activePresetId === 'custom'
+                ? 'Building Templates (Active: Custom)'
+                : 'Building Templates & Project Import/Export'
+            }
+            data-testid="open-presets-btn"
+            className="px-3.5 py-2 bg-[#121212] hover:bg-[#2a2a2a] text-white font-display text-[11px] font-bold uppercase tracking-[0.06em] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#121212]"
+          >
+            Templates
+          </button>
           <button
             type="button"
             onClick={() => setIsPreviewOpen(true)}
@@ -457,10 +470,8 @@ export function App() {
         <SidebarControls
           parameters={parameters}
           calcResult={calcResult}
-          activePresetId={activePresetId}
           onUpdateParameters={handleUpdateParameters}
           onChangeStandard={handleChangeStandard}
-          onOpenPresets={() => setIsPresetsOpen(true)}
           onOpenApplianceUnits={() => setIsApplianceUnitsOpen(true)}
           onOpenSpecs={() => setIsSpecsOpen(true)}
           dropperScheduleSlot={

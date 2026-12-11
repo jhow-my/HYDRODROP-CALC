@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  Building2,
   Calculator,
   Check,
   ChevronDown,
@@ -25,10 +24,8 @@ import {
 interface SidebarControlsProps {
   parameters: DesignParameters;
   calcResult: SystemCalculationResult;
-  activePresetId?: string;
   onUpdateParameters: (patch: Partial<DesignParameters>) => void;
   onChangeStandard: (standard: DesignStandard) => void;
-  onOpenPresets: () => void;
   onOpenApplianceUnits: () => void;
   onOpenSpecs: () => void;
   dropperScheduleSlot?: React.ReactNode;
@@ -114,10 +111,8 @@ const PressureBarInput: React.FC<PressureBarInputProps> = ({
 export const SidebarControls: React.FC<SidebarControlsProps> = ({
   parameters,
   calcResult,
-  activePresetId,
   onUpdateParameters,
   onChangeStandard,
-  onOpenPresets,
   onOpenApplianceUnits,
   onOpenSpecs,
   dropperScheduleSlot,
@@ -191,28 +186,6 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
-            onClick={onOpenPresets}
-            title={
-              activePresetId === 'custom'
-                ? 'Building Templates (Active: Custom)'
-                : 'Building Templates & Project Import/Export'
-            }
-            data-testid="open-presets-btn"
-            className="px-1.5 py-0.5 bg-white border border-[#cccccc] hover:border-[#121212] text-[#121212] font-display text-[10px] font-bold uppercase inline-flex items-center gap-1 transition-colors whitespace-nowrap"
-          >
-            <Building2 className="w-3 h-3" />
-            <span>Templates</span>
-            {activePresetId === 'custom' && (
-              <span
-                data-testid="sidebar-custom-indicator"
-                className="px-1 bg-[#121212] text-white text-[8px] font-mono leading-tight"
-              >
-                Custom
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
             onClick={onOpenApplianceUnits}
             title="Appliance Loading Units Reference (BS 6700 & BS EN 806-3)"
             data-testid="open-appliance-units-btn"
@@ -228,7 +201,7 @@ export const SidebarControls: React.FC<SidebarControlsProps> = ({
             className="px-1.5 py-0.5 bg-white border border-[#cccccc] hover:border-[#121212] text-[#121212] font-display text-[10px] font-bold uppercase inline-flex items-center gap-1 transition-colors whitespace-nowrap"
           >
             <Table2 className="w-3 h-3" />
-            <span>SPEC</span>
+            <span>SPECIFICATION</span>
           </button>
         </div>
       </div>

@@ -577,6 +577,7 @@ export function renderRiserSchematicToPdf(
 
           // Served floor tap-off branch & working pressure
           const overPressure =
+            cell.isServed &&
             cell.workingPressureBar !== null &&
             cell.workingPressureBar > parameters.maxStaticPressureBar + 1e-4;
           if (cell.isServed) {
@@ -806,6 +807,7 @@ export function renderRiserSchematicToPdf(
           }
 
           const overPressure =
+            cell.isServed &&
             cell.workingPressureBar !== null &&
             cell.workingPressureBar > parameters.maxStaticPressureBar + 1e-4;
           if (cell.isServed) {

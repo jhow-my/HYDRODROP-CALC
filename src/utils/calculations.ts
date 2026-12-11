@@ -729,7 +729,7 @@ export function formatRowEquipmentDisplay(
     const effectiveOverride = row.primarySubDropperId
       ? row.input.subDropperPrvOverrides?.[row.primarySubDropperId] ?? row.input.prvOverride
       : row.input.prvOverride;
-    if (effectiveOverride === PrvOverrideMode.NO_PRV) {
+    if (row.servedRiserCount > 0 && effectiveOverride === PrvOverrideMode.NO_PRV) {
       baseTag = 'No PRV';
     }
   }
@@ -807,6 +807,7 @@ export function getEffectiveFloorSplits(
   validSubDropperIds?: Set<string>
 ): FloorRiserAllocation[] | null {
   if (floor.supplyMode === SupplyMode.ROOF_HEADER) return null;
+  if (Math.max(0, Number(floor.loadingUnits) || 0) <= 0) return null;
   if (!floor.loadSplits || floor.loadSplits.length === 0) return null;
 
   const merged = new Map<string, FloorRiserAllocation>();
@@ -1086,6 +1087,8 @@ export function runHydraulicCalculations(
   const allGravityRowIndices: number[] = [];
 
   floors.forEach((f, idx) => {
+    const floorLu = Math.max(0, Number(f.loadingUnits) || 0);
+    if (floorLu <= 0) return;
     const hasExplicitSplits = effectiveSplitsByRow.has(idx);
     if (f.supplyMode === SupplyMode.BOOSTER) {
       allBoosterRowIndices.push(idx);
@@ -1113,6 +1116,8 @@ export function runHydraulicCalculations(
     const grouped = new Map<number, { indices: number[]; isBooster: boolean }>();
     floors.forEach((f, idx) => {
       if (f.supplyMode === SupplyMode.ROOF_HEADER) return;
+      const floorLu = Math.max(0, Number(f.loadingUnits) || 0);
+      if (floorLu <= 0) return;
       const splits = effectiveSplitsByRow.get(idx);
       if (splits) {
         for (const alloc of splits) {
@@ -1526,12 +1531,20 @@ export function runHydraulicCalculations(
 
   floors.forEach((f, rIdx) => {
     if (f.supplyMode === SupplyMode.ROOF_HEADER) return;
+    const floorLu = Math.max(0, Number(f.loadingUnits) || 0);
+    if (floorLu <= 0) {
+      servedCountByRow.set(rIdx, 0);
+      totalAssignedLuByRow.set(rIdx, 0);
+      return;
+    }
+
     const splits = effectiveSplitsByRow.get(rIdx);
     let servedRisers = 0;
     let totalRowLu = 0;
 
     if (splits && splits.length > 0) {
       for (const alloc of splits) {
+        if (alloc.loadingUnits <= 0) continue;
         if (alloc.target.kind === 'main') {
           const resolvedIdx =
             parameters.zoningStrategy === ZoningStrategy.MANUAL_ZONES
@@ -1555,16 +1568,15 @@ export function runHydraulicCalculations(
         }
       }
     } else if (f.subDropperId && subDropperById.has(f.subDropperId)) {
-      const lu = Math.max(0, f.loadingUnits);
       const map = subLuByIdRow.get(f.subDropperId)!;
-      map.set(rIdx, lu);
+      map.set(rIdx, floorLu);
       servedRisers = 1;
-      totalRowLu = lu;
+      totalRowLu = floorLu;
     } else {
       const assignedDroppers = strategyDroppersByRow.get(rIdx) ?? [];
-      const floorLu = Math.max(0, f.loadingUnits);
       for (const dropper of assignedDroppers) {
         const shareLu = floorLu / dropper.luShareDivisor;
+        if (shareLu <= 0) continue;
         const map = directMainLuByDropperRow.get(dropper.dropperIndex)!;
         map.set(rIdx, (map.get(rIdx) ?? 0) + shareLu);
         servedRisers += 1;
@@ -2254,7 +2266,7 @@ export function runHydraulicCalculations(
   }
 
   for (const prv of prvList) {
-    if (prv.cavitationWarning) {
+    if (prv.cavitationWarning && prv.flowRateLs > 0) {
       warnings.push(
         `Cavitation Risk at Floor ${prv.floorLabel} (${prv.dropperName}): P1/P2 ratio is ${prv.pressureRatio.toFixed(2)} (> ${cavitationLimitLabel} limit, P1 = ${prv.upstreamPressureBar.toFixed(2)} bar → P2 = ${prv.downstreamPressureBar.toFixed(2)} bar). Recommend two-stage series PRV station or intermediate pressure zone.`
       );
